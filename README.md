@@ -11,6 +11,25 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## pthread lifecycle example
+
+The `pthread_lifecycle` example demonstrates initializing a mutex, creating
+workers with `pthread_create()`, sharing state safely with mutex lock/unlock,
+joining every started worker, and destroying the mutex only after the workers
+have finished. If creating a worker fails, the example still joins all workers
+that were created successfully before cleanup.
+
+Build and run it from the repository root:
+
+```sh
+cmake -S . -B build
+cmake --build build --target pthread_lifecycle
+./build/pthread_lifecycle
+```
+
+The program should report that all 400000 increments completed. The example is
+built by default; set `-DTHREAD_POOL_BUILD_EXAMPLES=OFF` to disable it.
+
 ## API
 
 Include `thread_pool.h` and link the `thread_pool` CMake target (which links
