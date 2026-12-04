@@ -30,5 +30,29 @@ Include `thread_pool.h` and link the `thread_pool` CMake target (which links
 The pool does not own task arguments: keep each `arg` alive until its callback
 has finished. The pool drains all accepted work at shutdown.
 
+## Example
+
+The `thread_pool_parallel_squares` target demonstrates submitting independent
+tasks with per-task arguments and reading results after shutdown has drained
+the queue. It is built by default and can be run with:
+
+```sh
+./build/thread_pool_parallel_squares
+```
+
+The bounded queue is non-blocking: if `thread_pool_submit()` returns
+`THREAD_POOL_QUEUE_FULL`, the caller can retry later, process work inline, or
+discard/defer the task according to the application's policy. The library does
+not impose a scheduling policy beyond accepting or rejecting each submission.
+
+## C++ compatibility
+
+The public header can be included from C++: its declarations use C linkage so a
+C++ application can link against the C library. When a C++ compiler is
+available, the default test configuration builds and runs a small C++
+compile/link compatibility test. To build only the library and avoid optional
+examples or tests, configure with `-DTHREAD_POOL_BUILD_EXAMPLES=OFF` and
+`-DTHREAD_POOL_BUILD_TESTS=OFF`.
+
 Status results are defined by `thread_pool_status_t`; use
 `thread_pool_status_string()` for a readable description.
