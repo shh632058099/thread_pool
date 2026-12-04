@@ -28,7 +28,8 @@ Include `thread_pool.h` and link the `thread_pool` CMake target (which links
   calls or from one of the pool's worker callbacks.
 
 The pool does not own task arguments: keep each `arg` alive until its callback
-has finished. The pool drains all accepted work at shutdown.
+has finished. The pool drains all accepted work at shutdown. Queue capacity limits
+waiting tasks only; tasks already running do not count against it.
 
 Status results are defined by `thread_pool_status_t`; use
 `thread_pool_status_string()` for a readable description.
