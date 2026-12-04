@@ -28,7 +28,20 @@ Include `thread_pool.h` and link the `thread_pool` CMake target (which links
   calls or from one of the pool's worker callbacks.
 
 The pool does not own task arguments: keep each `arg` alive until its callback
-has finished. The pool drains all accepted work at shutdown.
+has finished. The pool drains all accepted work at shutdown. Do not destroy a pool while
+other threads are using its API; callers must coordinate shutdown with producers.
+
+## Examples
+
+Examples are built by default and can be disabled with
+`-DTHREAD_POOL_BUILD_EXAMPLES=OFF`.
+
+- `thread_pool_basic` submits one message and relies on destruction to drain it.
+- `thread_pool_parallel_sum` submits independent additions and protects shared
+  state with a pthread mutex.
+
+C++ callers can include the C-compatible `thread_pool.h` header and link the
+same `thread_pool` target. The test suite includes a C++11 linkage smoke test.
 
 Status results are defined by `thread_pool_status_t`; use
 `thread_pool_status_string()` for a readable description.

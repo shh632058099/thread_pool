@@ -98,6 +98,64 @@ static int test_full_queue(void)
     return 0;
 }
 
+struct producer_args {
+    thread_pool_t *pool;
+    struct counter *counter;
+    size_t task_count;
+    int failed;
+};
+
+static void *submit_tasks(void *opaque)
+{
+    struct producer_args *args = (struct producer_args *)opaque;
+    size_t i;
+
+    for (i = 0U; i < args->task_count; ++i) {
+        thread_pool_status_t status;
+        do {
+            const struct timespec delay = { 0, 1000000L };
+            status = thread_pool_submit(args->pool, increment, args->counter);
+            if (status == THREAD_POOL_QUEUE_FULL) {
+                (void)nanosleep(&delay, NULL);
+            }
+        } while (status == THREAD_POOL_QUEUE_FULL);
+        if (status != THREAD_POOL_OK) {
+            args->failed = 1;
+            return NULL;
+        }
+    }
+    return NULL;
+}
+
+static int test_concurrent_submitters(void)
+{
+    enum { PRODUCER_COUNT = 4, TASKS_PER_PRODUCER = 100 };
+    struct counter counter;
+    struct producer_args args[PRODUCER_COUNT];
+    pthread_t producers[PRODUCER_COUNT];
+    thread_pool_t *pool = NULL;
+    size_t i;
+
+    counter.value = 0U;
+    CHECK(pthread_mutex_init(&counter.mutex, NULL) == 0);
+    CHECK(thread_pool_create(&pool, 3U, 8U) == THREAD_POOL_OK);
+    for (i = 0U; i < PRODUCER_COUNT; ++i) {
+        args[i].pool = pool;
+        args[i].counter = &counter;
+        args[i].task_count = TASKS_PER_PRODUCER;
+        args[i].failed = 0;
+        CHECK(pthread_create(&producers[i], NULL, submit_tasks, &args[i]) == 0);
+    }
+    for (i = 0U; i < PRODUCER_COUNT; ++i) {
+        CHECK(pthread_join(producers[i], NULL) == 0);
+        CHECK(args[i].failed == 0);
+    }
+    thread_pool_destroy(pool);
+    CHECK(counter.value == PRODUCER_COUNT * TASKS_PER_PRODUCER);
+    CHECK(pthread_mutex_destroy(&counter.mutex) == 0);
+    return 0;
+}
+
 static int test_status_strings(void)
 {
     CHECK(thread_pool_status_string(THREAD_POOL_OK) != NULL);
@@ -110,6 +168,7 @@ int main(void)
     CHECK(test_invalid_arguments() == 0);
     CHECK(test_submit_and_drain() == 0);
     CHECK(test_full_queue() == 0);
+    CHECK(test_concurrent_submitters() == 0);
     CHECK(test_status_strings() == 0);
     (void)puts("All thread pool tests passed.");
     return 0;
