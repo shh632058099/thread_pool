@@ -11,10 +11,18 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+## Example
+
+The `examples/basic.c` program demonstrates creating a pool, submitting a task,
+and draining it during shutdown. It is built by default; disable it with
+`-DTHREAD_POOL_BUILD_EXAMPLES=OFF`.
+
 ## API
 
 Include `thread_pool.h` and link the `thread_pool` CMake target (which links
-`Threads::Threads`).
+`Threads::Threads`). The header uses `extern "C"` when included from C++, so
+C++ callers can use the C library without C++ name mangling. The implementation
+and example remain C99.
 
 - `thread_pool_create(&pool, worker_count, queue_capacity)` creates the pool;
   both values must be greater than zero.

@@ -13,6 +13,12 @@ target_include_directories(thread_pool
            $<INSTALL_INTERFACE:include>)
 target_link_libraries(thread_pool PUBLIC Threads::Threads)
 
+option(THREAD_POOL_BUILD_EXAMPLES "Build thread pool example programs" ON)
+if(THREAD_POOL_BUILD_EXAMPLES)
+    add_executable(thread_pool_basic_example examples/basic.c)
+    target_link_libraries(thread_pool_basic_example PRIVATE thread_pool)
+endif()
+
 if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(thread_pool PRIVATE -Wall -Wextra -Wpedantic)
 endif()
