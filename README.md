@@ -30,5 +30,10 @@ Include `thread_pool.h` and link the `thread_pool` CMake target (which links
 The pool does not own task arguments: keep each `arg` alive until its callback
 has finished. The pool drains all accepted work at shutdown.
 
+## Example
+
+Build and run `thread_pool_basic_example` to see a worker execute a task. The
+example is built by default with the library.
+
 Status results are defined by `thread_pool_status_t`; use
 `thread_pool_status_string()` for a readable description.

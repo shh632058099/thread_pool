@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(thread_pool VERSION 1.0.0 LANGUAGES C)
+project(thread_pool VERSION 1.0.0 LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -18,8 +18,19 @@ if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
 endif()
 
 option(THREAD_POOL_BUILD_TESTS "Build thread pool unit tests" ON)
+add_executable(thread_pool_basic_example examples/basic.c)
+target_link_libraries(thread_pool_basic_example PRIVATE thread_pool)
+
+if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(thread_pool_basic_example PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
 if(THREAD_POOL_BUILD_TESTS)
     enable_testing()
+    add_executable(thread_pool_cpp_compat tests/test_cpp_compat.cpp)
+    target_link_libraries(thread_pool_cpp_compat PRIVATE thread_pool)
+    add_test(NAME thread_pool_cpp_compat COMMAND thread_pool_cpp_compat)
+
     add_executable(thread_pool_tests tests/test_thread_pool.c)
     target_link_libraries(thread_pool_tests PRIVATE thread_pool)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
