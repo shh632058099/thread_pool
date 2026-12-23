@@ -11,6 +11,16 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+The build includes a runnable example by default. Run it with:
+
+```sh
+./build/thread_pool_example
+```
+
+When a C++ compiler is available, CMake also builds and runs a C++ compatibility
+check to verify the public header can be included and the C library linked from
+C++ code.
+
 ## API
 
 Include `thread_pool.h` and link the `thread_pool` CMake target (which links
