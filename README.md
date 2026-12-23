@@ -1,7 +1,9 @@
 # C99 Thread Pool
 
 A small POSIX-pthreads thread pool with a bounded, non-blocking submission queue.
-The project uses C99 and CMake.
+The library uses C99 and CMake. Its public header also supports C++ callers
+through C linkage; the C++ example demonstrates compiling and linking against the
+C implementation.
 
 ## Build and test
 
