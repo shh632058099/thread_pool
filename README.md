@@ -11,6 +11,11 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+The build also creates `thread_pool_example`, a small program that submits ten
+counter tasks and demonstrates that `thread_pool_destroy()` drains accepted
+work. When a C++ compiler is available, CTest additionally builds and runs a
+C++ client of the public header to check its `extern "C"` compatibility.
+
 ## API
 
 Include `thread_pool.h` and link the `thread_pool` CMake target (which links
