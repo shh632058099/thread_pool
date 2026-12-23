@@ -11,6 +11,10 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+The build produces `thread_pool_basic`, a small example that submits a message
+and drains the pool before exiting. Set `THREAD_POOL_BUILD_EXAMPLES=OFF` to omit
+it. The test suite includes a C++ compile/link smoke test for the public API.
+
 ## API
 
 Include `thread_pool.h` and link the `thread_pool` CMake target (which links
