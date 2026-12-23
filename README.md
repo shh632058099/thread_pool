@@ -1,7 +1,8 @@
 # C99 Thread Pool
 
 A small POSIX-pthreads thread pool with a bounded, non-blocking submission queue.
-The project uses C99 and CMake.
+The library uses C99 and CMake. Its public header supports inclusion from C++,
+and CMake builds a C++ compatibility test when tests are enabled.
 
 ## Build and test
 
@@ -10,6 +11,20 @@ cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+## Example
+
+The `thread_pool_example` executable submits ten independent additions and
+prints their sum after graceful shutdown. Build and run it with:
+
+```sh
+cmake --build build --target thread_pool_example
+./build/thread_pool_example
+```
+
+The example checks API return statuses and keeps each task argument alive until
+the pool has drained. The test suite also compiles and runs a C++ client against
+the C library to verify the header's `extern "C"` compatibility.
 
 ## API
 
